@@ -1,0 +1,10 @@
+{
+  "name": "codegeist-context-guard",
+  "version": "1.0.0",
+  "description": "Atlassian Forge + Rovo ContextGuard for Codegeist 2026",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test tests/test_analyzer.js"
+  },
+  "license": "MIT"
+}

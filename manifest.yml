@@ -1,0 +1,27 @@
+modules:
+  jira:issuePanel:
+    - key: codegeist-context-guard-panel
+      resource: main
+      resolver:
+        function: resolver
+      viewportSize: medium
+      title: ContextGuard Risk & Readiness
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: context-guard-agent
+      name: ContextGuard
+      description: Analyzes Jira issue context, missing acceptance criteria, and release risk.
+      prompt: |
+        You are ContextGuard, an Atlassian Rovo agent that inspects Jira issue descriptions
+        and flags missing acceptance criteria, security risks, or ambiguous scope.
+      actionVerb: ANALYZE
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: static/hello-world/build
+app:
+  runtime:
+    name: nodejs20.x
+  id: ari:cloud:ecosystem::app/codegeist-context-guard
