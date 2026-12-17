@@ -7,13 +7,27 @@ test("flags missing acceptance criteria and short description", () => {
   assert.equal(res.ready, false);
   assert.ok(res.findings.includes("MISSING_ACCEPTANCE_CRITERIA"));
   assert.ok(res.findings.includes("INSUFFICIENT_CONTEXT"));
+  assert.ok(res.riskScore >= 55);
 });
 
-test("passes complete issue with acceptance criteria", () => {
+test("passes complete issue with acceptance criteria and test plan", () => {
   const res = analyzeIssueContext(
     "Add OAuth2 PKCE",
-    "Acceptance criteria: users can sign in via OAuth2 PKCE without storing secrets."
+    "Acceptance criteria: users can sign in via OAuth2 PKCE without storing secrets. Test plan: run unit tests."
   );
   assert.equal(res.ready, true);
   assert.equal(res.riskScore, 0);
+  assert.equal(res.severity, "LOW");
+});
+
+test("detects secret exposure and ambiguous scope", () => {
+  const res = analyzeIssueContext(
+    "Deploy webhook",
+    "Acceptance criteria: webhook works. Test: manual. api_key=sk-1234567890abcdef1234 TBD"
+  );
+  assert.equal(res.ready, false);
+  assert.ok(res.findings.includes("POTENTIAL_SECRET_EXPOSURE"));
+  assert.ok(res.findings.includes("AMBIGUOUS_SCOPE"));
+  assert.ok(res.matchedSecrets.includes("OPENAI_KEY"));
+  assert.equal(res.severity, "HIGH");
 });

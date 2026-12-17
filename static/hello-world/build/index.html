@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codegeist ContextGuard</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 16px; background: #f4f5f7; color: #172b4d; }
+    .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(9,30,66,0.13); max-width: 680px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #fff; }
+    .LOW { background: #36b37e; } .MEDIUM { background: #ffab00; color: #172b4d; } .HIGH { background: #ff5630; } .CRITICAL { background: #bf2600; }
+    textarea, input { width: 100%; box-sizing: border-box; padding: 8px; margin: 6px 0 12px; border: 1px solid #dfe1e6; border-radius: 4px; font-family: inherit; }
+    button { background: #0052cc; color: #fff; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #0747a6; }
+    ul { padding-left: 20px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h2 style="margin:0;font-size:18px;">ContextGuard — Jira Issue Readiness</h2>
+      <span id="severityBadge" class="badge LOW">READY</span>
+    </div>
+    <label for="summary">Issue Summary</label>
+    <input id="summary" type="text" value="Add OAuth2 PKCE login flow" />
+    <label for="description">Issue Description</label>
+    <textarea id="description" rows="4">Acceptance criteria: users can sign in via OAuth2 PKCE without storing secrets. Test plan: unit + integration tests.</textarea>
+    <button onclick="runCheck()">Analyze Context</button>
+    <div id="result" style="margin-top:14px;"></div>
+  </div>
+  <script>
+    function runCheck() {
+      const s = document.getElementById("summary").value.trim();
+      const d = document.getElementById("description").value.trim();
+      const text = (s + " " + d).toLowerCase();
+      const findings = [];
+      let score = 0;
+      if (!text.includes("acceptance") && !text.includes("criteria")) { findings.push("MISSING_ACCEPTANCE_CRITERIA"); score += 30; }
+      if (/(api_key=|secret=|password=|token=|ghp_|sk-|akia[0-9a-z]{16})/i.test(text)) { findings.push("POTENTIAL_SECRET_EXPOSURE"); score += 45; }
+      if (d.length < 20) { findings.push("INSUFFICIENT_CONTEXT"); score += 25; }
+      if (!text.includes("test") && !text.includes("verify")) { findings.push("MISSING_TEST_PLAN"); score += 15; }
+      score = Math.min(100, score);
+      const sev = score >= 70 ? "CRITICAL" : score >= 40 ? "HIGH" : score >= 15 ? "MEDIUM" : "LOW";
+      const badge = document.getElementById("severityBadge");
+      badge.className = "badge " + sev;
+      badge.textContent = sev + " (" + score + "/100)";
+      document.getElementById("result").innerHTML = findings.length
+        ? "<strong>Findings:</strong><ul>" + findings.map(f => "<li>" + f + "</li>").join("") + "</ul>"
+        : "<strong style='color:#36b37e;'>All ContextGuard checks passed! Ready for Rovo & sprint handoff.</strong>";
+    }
+    runCheck();
+  </script>
+</body>
+</html>
