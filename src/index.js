@@ -9,8 +9,10 @@ const SECRET_PATTERNS = [
 const VAGUE_TERMS = ["tbd", "todo", "fix this", "asap", "later", "stuff"];
 
 function analyzeIssueContext(summary, description) {
-  const safeSummary = (summary || "").trim();
-  const safeDesc = (description || "").trim();
+  // Treat malformed payload fields as empty input instead of throwing inside
+  // the Forge handler. Never stringify arbitrary objects into analysis text.
+  const safeSummary = typeof summary === "string" ? summary.trim() : "";
+  const safeDesc = typeof description === "string" ? description.trim() : "";
   const text = `${safeSummary} ${safeDesc}`.toLowerCase();
 
   const findings = [];
@@ -67,6 +69,7 @@ function analyzeIssueContext(summary, description) {
 exports.analyzeIssueContext = analyzeIssueContext;
 
 exports.handler = async (req) => {
-  const { summary = "", description = "" } = req.payload || {};
+  const payload = req && req.payload && typeof req.payload === "object" ? req.payload : {};
+  const { summary = "", description = "" } = payload;
   return analyzeIssueContext(summary, description);
 };
